@@ -176,7 +176,7 @@ response = gen(
 
 1. **Image Size**: Keep images reasonably sized (< 20MB)
 2. **Format**: JPEG, PNG, GIF, and WebP are supported
-3. **URLs vs Local**: 
+3. **URLs vs Local**:
    - Use URLs for publicly accessible images
    - Use local files for private/sensitive images
 4. **Detail Level**: Set `detail: "high"` for detailed analysis

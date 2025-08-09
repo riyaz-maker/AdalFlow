@@ -18,7 +18,6 @@ from typing import (
     AsyncIterator,
     Coroutine,
     Iterable,
-    Tuple,
 )
 from typing_extensions import TypeAlias
 from collections import OrderedDict
@@ -82,32 +81,33 @@ class ModelClientType:
 
         model_client = ModelClientType.OPENAI
     """
-    
+
     _clients_cache = {}
-    
+
     def __class_getattr__(cls, name):
         """Dynamically import and return model clients on attribute access."""
         if name in cls._clients_cache:
             return cls._clients_cache[name]
-            
+
         client_mapping = {
-            'COHERE': ('adalflow.components.model_client', 'CohereAPIClient'),
-            'TRANSFORMERS': ('adalflow.components.model_client', 'TransformersClient'),
-            'ANTHROPIC': ('adalflow.components.model_client', 'AnthropicAPIClient'),
-            'GROQ': ('adalflow.components.model_client', 'GroqAPIClient'),
-            'OPENAI': ('adalflow.components.model_client', 'OpenAIClient'),
-            'GOOGLE_GENAI': ('adalflow.components.model_client', 'GoogleGenAIClient'),
-            'OLLAMA': ('adalflow.components.model_client', 'OllamaClient'),
+            "COHERE": ("adalflow.components.model_client", "CohereAPIClient"),
+            "TRANSFORMERS": ("adalflow.components.model_client", "TransformersClient"),
+            "ANTHROPIC": ("adalflow.components.model_client", "AnthropicAPIClient"),
+            "GROQ": ("adalflow.components.model_client", "GroqAPIClient"),
+            "OPENAI": ("adalflow.components.model_client", "OpenAIClient"),
+            "GOOGLE_GENAI": ("adalflow.components.model_client", "GoogleGenAIClient"),
+            "OLLAMA": ("adalflow.components.model_client", "OllamaClient"),
         }
-        
+
         if name in client_mapping:
             module_name, class_name = client_mapping[name]
             import importlib
+
             module = importlib.import_module(module_name)
             client_class = getattr(module, class_name)
             cls._clients_cache[name] = client_class
             return client_class
-        
+
         raise AttributeError(f"'{cls.__name__}' object has no attribute '{name}'")
 
 
@@ -382,7 +382,10 @@ class Function(DataClass):
         default=None, metadata={"desc": "The id of the function call"}
     )
     thought: Optional[str] = field(
-        default=None, metadata={"desc": "Your reasoning for this step. Be short for simple queries. For complex queries, provide a clear chain of thought."}
+        default=None,
+        metadata={
+            "desc": "Your reasoning for this step. Be short for simple queries. For complex queries, provide a clear chain of thought."
+        },
     )  # if the model itself is a thinking model, disable thought field
     name: str = field(default="", metadata={"desc": "The name of the function"})
     args: Optional[List[object]] = field(
@@ -469,6 +472,7 @@ class RawResponsesStreamEvent(DataClass):
     """Streaming event for storing the raw responses from the LLM. These are 'raw' events, i.e. they are directly passed through
     from the LLM.
     """
+
     input: Optional[Any] = None
     """The input to the LLM."""
 
@@ -502,7 +506,9 @@ class GeneratorOutput(DataClass, Generic[T_co]):
 
     input: Optional[Any] = field(
         default=None,
-        metadata={"desc": "The input to the generator"}, # should use it to save the prompt
+        metadata={
+            "desc": "The input to the generator"
+        },  # should use it to save the prompt
     )
 
     data: T_co = field(
@@ -517,7 +523,10 @@ class GeneratorOutput(DataClass, Generic[T_co]):
         default=None, metadata={"desc": "The tool use of the model"}
     )
     images: Optional[Union[str, List[str]]] = field(
-        default=None, metadata={"desc": "Generated images (base64 or URLs) from image generation tools"}
+        default=None,
+        metadata={
+            "desc": "Generated images (base64 or URLs) from image generation tools"
+        },
     )
     error: Optional[str] = field(
         default=None,
@@ -558,61 +567,62 @@ class GeneratorOutput(DataClass, Generic[T_co]):
         # if the stream is already consumed and there is final data then just return the final data
         if count == 0 and self.data:
             yield self.data
-    
+
     def save_images(
         self,
         directory: str = ".",
         prefix: str = "generated",
         format: Literal["png", "jpg", "jpeg", "webp", "gif", "bmp"] = "png",
         decode_base64: bool = True,
-        return_paths: bool = True
+        return_paths: bool = True,
     ) -> Optional[Union[str, List[str]]]:
         """Save generated images to disk with automatic format conversion.
-        
+
         Args:
             directory: Directory to save images to (default: current directory)
             prefix: Filename prefix for saved images (default: "generated")
             format: Image format to save as (png, jpg, jpeg, webp, gif, bmp)
             decode_base64: Whether to decode base64 encoded images (default: True)
             return_paths: Whether to return the saved file paths (default: True)
-            
+
         Returns:
             If return_paths is True:
                 - str: Path to saved image (for single image)
                 - List[str]: Paths to saved images (for multiple images)
                 - None: If no images to save
             Otherwise returns None
-            
+
         Examples:
             >>> # Save single image as PNG
             >>> response.save_images()
             'generated_0.png'
-            
+
             >>> # Save multiple images as JPEG with custom prefix
             >>> response.save_images(prefix="cat", format="jpg")
             ['cat_0.jpg', 'cat_1.jpg']
-            
+
             >>> # Save to specific directory
             >>> response.save_images(directory="/tmp/images", format="webp")
             '/tmp/images/generated_0.webp'
         """
         if not self.images:
             return None
-            
+
         import os
         import base64
         from pathlib import Path
-        
+
         # Create directory if it doesn't exist
         Path(directory).mkdir(parents=True, exist_ok=True)
-        
+
         saved_paths = []
         images_to_save = self.images if isinstance(self.images, list) else [self.images]
-        
+
         try:
             # Try to import PIL for format conversion
             from PIL import Image
             import io
+
             has_pil = True
         except ImportError:
             has_pil = False
@@ -621,7 +631,7 @@ class GeneratorOutput(DataClass, Generic[T_co]):
                     f"PIL/Pillow is required for '{format}' format. "
                     "Install with: pip install Pillow"
                 )
-        
+
         for i, img_data in enumerate(images_to_save):
             # Determine if this is base64 or a URL
             is_base64 = False
@@ -630,30 +640,36 @@ class GeneratorOutput(DataClass, Generic[T_co]):
                     # Data URI format
                     is_base64 = True
                     # Extract base64 part from data URI
-                    base64_data = img_data.split(",")[1] if "," in img_data else img_data
+                    base64_data = (
+                        img_data.split(",")[1] if "," in img_data else img_data
+                    )
                 elif not img_data.startswith(("http://", "https://")):
                     # Assume it's raw base64 if not a URL
                     is_base64 = True
                     base64_data = img_data
-            
+
             # Construct filename
             filename = f"{prefix}_{i}.{format}"
             filepath = os.path.join(directory, filename)
-            
+
             if is_base64 and decode_base64:
                 # Decode base64 and save
                 img_bytes = base64.b64decode(base64_data)
-                
+
                 if has_pil and format.lower() not in ["png"]:
                     # Use PIL to convert format
                     img = Image.open(io.BytesIO(img_bytes))
                     # Convert RGBA to RGB for JPEG
                     if format.lower() in ["jpg", "jpeg"] and img.mode == "RGBA":
                         rgb_img = Image.new("RGB", img.size, (255, 255, 255))
-                        rgb_img.paste(img, mask=img.split()[3] if len(img.split()) == 4 else None)
+                        rgb_img.paste(
+                            img, mask=img.split()[3] if len(img.split()) == 4 else None
+                        )
                         img = rgb_img
                     # PIL expects 'JPEG' for jpg/jpeg formats
-                    pil_format = "JPEG" if format.lower() in ["jpg", "jpeg"] else format.upper()
+                    pil_format = (
+                        "JPEG" if format.lower() in ["jpg", "jpeg"] else format.upper()
+                    )
                     img.save(filepath, pil_format)
                 else:
                     # Save as-is (assuming PNG or no conversion needed)
@@ -664,9 +680,9 @@ class GeneratorOutput(DataClass, Generic[T_co]):
                 with open(filepath + ".url", "w") as f:
                     f.write(img_data)
                 filepath = filepath + ".url"
-            
+
             saved_paths.append(filepath)
-        
+
         if return_paths:
             return saved_paths[0] if len(saved_paths) == 1 else saved_paths
         return None
@@ -808,6 +824,7 @@ class FunctionOutput(DataClass):
 @dataclass
 class ToolOutput(DataClass):
     """Using ToolOutput means a completed tool call even if it has error"""
+
     output: Any = field(
         default=None, metadata={"description": "The output of the tool"}
     )
@@ -828,7 +845,8 @@ class ToolOutput(DataClass):
         default=None, metadata={"description": "Additional metadata"}
     )
     status: Literal["success", "cancelled", "error"] = field(
-        default="success", metadata={"description": "The status of a completed tool call"}
+        default="success",
+        metadata={"description": "The status of a completed tool call"},
     )
 
 
@@ -1413,6 +1431,7 @@ class StepRunItem(RunItem):
         },
     )
 
+
 """
 Used to wrap the final response from the runner which holds key information about the execution such
 as the answer, step history, and error.
@@ -1534,7 +1553,6 @@ class RunItemStreamEvent(DataClass):
 
 
 StreamEvent: TypeAlias = Union[RawResponsesStreamEvent, RunItemStreamEvent]
-
 
 
 @dataclass

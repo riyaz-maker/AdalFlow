@@ -23,7 +23,7 @@ pip install mlflow
 2. Add the following code to your agent/LLM workflow
 
 ```python
-import os 
+import os
 os.environ["ADALFLOW_DISABLE_TRACING"] = "False"
 # ensure this is set before any adalflow imports
 from adalflow.tracing import enable_mlflow_local, trace

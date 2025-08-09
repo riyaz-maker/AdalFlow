@@ -26,7 +26,7 @@ if ollama list | grep -q "gpt-oss"; then
 else
     echo -e "\n📥 GPT-OSS model not found. Installing gpt-oss:20b..."
     echo "This may take several minutes..."
-    
+
     if ollama pull gpt-oss:20b; then
         echo "✅ Successfully installed gpt-oss:20b"
     else

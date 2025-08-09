@@ -403,7 +403,11 @@ class TestRunnerTracing(unittest.TestCase):
             ]
             self.assertEqual(len(runner_spans), 1)
             runner_span = runner_spans[0]
-            self.assertEqual(runner_span.span_data.workflow_status, "stream_completed", msg=f"span data: {stream_result}")
+            self.assertEqual(
+                runner_span.span_data.workflow_status,
+                "stream_completed",
+                msg=f"span data: {stream_result}",
+            )
 
             # Check for generator span with stream planner
             generator_spans = [
@@ -564,10 +568,11 @@ class TestRunnerTracing(unittest.TestCase):
 
             # Check the response span has streaming metadata and appropriate workflow status
             response_span = response_spans[0]
-            self.assertTrue(
-                response_span.span_data.execution_metadata.get("streaming")
+            self.assertTrue(response_span.span_data.execution_metadata.get("streaming"))
+            self.assertEqual(
+                response_span.span_data.execution_metadata.get("workflow_status"),
+                "stream_failed",
             )
-            self.assertEqual(response_span.span_data.execution_metadata.get("workflow_status"), "stream_failed")
 
         asyncio.run(async_test())
 
@@ -667,7 +672,9 @@ class TestRunnerTracing(unittest.TestCase):
         # Should return incomplete result after error (runner stops after error)
         self.assertIsInstance(result, RunnerResult)
         self.assertIsNotNone(result.error)  # Error is now captured in the result
-        self.assertEqual(result.answer, "Error in step 0: Test error")  # Error message as answer
+        self.assertEqual(
+            result.answer, "Error in step 0: Test error"
+        )  # Error message as answer
 
         # Should have created spans for error and incomplete result
         runner_spans = [
@@ -700,7 +707,10 @@ class TestRunnerTracing(unittest.TestCase):
         # Check final response span (last one)
         final_response_span = response_spans[1]
         self.assertEqual(final_response_span.span_data.result_type, "no_output")
-        self.assertEqual(final_response_span.span_data.answer, "No output generated after 1 steps (max_steps: 10)")
+        self.assertEqual(
+            final_response_span.span_data.answer,
+            "No output generated after 1 steps (max_steps: 10)",
+        )
 
     def test_runner_disabled_tracing(self):
         """Test Runner with disabled tracing."""

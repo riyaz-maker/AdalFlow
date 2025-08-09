@@ -108,12 +108,8 @@ class HotPotQA(Dataset):
         # hf_official_dev = load_dataset(
         #     "hotpot_qa", "fullwiki", split="validation", trust_remote_code=True
         # )
-        hf_official_train = load_dataset(
-            "hotpot_qa", "fullwiki", split="train"
-        )
-        hf_official_dev = load_dataset(
-            "hotpot_qa", "fullwiki", split="validation"
-        )
+        hf_official_train = load_dataset("hotpot_qa", "fullwiki", split="train")
+        hf_official_dev = load_dataset("hotpot_qa", "fullwiki", split="validation")
         data_path_dir = os.path.dirname(data_path)
         # save all the original data
         all_original_keys = hf_official_train[0].keys()

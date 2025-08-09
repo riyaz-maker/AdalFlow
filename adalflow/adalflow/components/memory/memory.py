@@ -202,7 +202,6 @@ class ConversationMemory(Component):
             order=self._pending_user_query["order"],
         )
 
-
         # current conversation manages the display to LLM.
         self.current_conversation.append_dialog_turn(dialog_turn)
 

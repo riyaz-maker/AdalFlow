@@ -88,7 +88,7 @@ runner = Runner(agent=agent, permission_manager=permission_handler)
 result = runner.call(prompt_kwargs={"input_str": "Create a file called 'test.txt' with some interesting content"})
 ```
 
-You should see a temporary file that was created by the agent from the tutorial that contains interesting content. 
+You should see a temporary file that was created by the agent from the tutorial that contains interesting content.
 
 ```
 Title: The Whispering Woods

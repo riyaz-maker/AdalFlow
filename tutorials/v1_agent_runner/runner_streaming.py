@@ -133,6 +133,7 @@ def create_agent_for_runner() -> Agent:
 
     return agent
 
+
 @dataclass
 class ToolCall(DataClass):
     tool_name: str
@@ -185,6 +186,7 @@ class Department(DataClass):
 class Organization(DataClass):
     org_name: str
     departments: List[Department]
+
 
 def create_structured_agent_for_runner() -> Agent:
     """Create an Agent instance for Runner streaming tests with structured output."""
@@ -372,7 +374,7 @@ async def test_runner_streaming_nested():
                 print(f"🔄 Raw Response Event #{event_count}")
                 print(event.data)
                 # Handle OpenAI response events
-                
+
             elif isinstance(event, RunItemStreamEvent):
                 print(f"⚡ Run Item Event: {event.name}")
                 if hasattr(event, "item") and event.item:
@@ -435,7 +437,6 @@ async def test_runner_streaming_nested():
         return None
 
 
-
 async def main():
     """Main demonstration function."""
     print("🎯 AdalFlow Generator & Runner Streaming Demo")
@@ -451,7 +452,7 @@ async def main():
     print("✅ API key found, proceeding with tests...\n")
 
     # Run streaming tests
-    generator_result = await test_generator_streaming() 
+    generator_result = await test_generator_streaming()
     runner_result = await test_runner_streaming()
     nested_runner_result = await test_runner_streaming_nested()
 

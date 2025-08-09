@@ -52,22 +52,31 @@ def parse_generate_response(completion: GenerateResponse) -> "GeneratorOutput":
         return GeneratorOutput(
             data=None, error="Error parsing the completion", raw_response=completion
         )
-    
+
+
 def parse_chat_messsage(completion: Dict[str, Any]) -> "GeneratorOutput":
     """Parse the chat message from the completion."""
     thinking = None
     raw_response = None
-    if "message" in completion: # get both thinking and content 
+    if "message" in completion:  # get both thinking and content
         message = completion["message"]
         raw_response = message.get("content", None)
         thinking = message.get("thinking", None)
-        return GeneratorOutput(data=None, raw_response=raw_response, thinking=thinking, api_response=completion)
+        return GeneratorOutput(
+            data=None,
+            raw_response=raw_response,
+            thinking=thinking,
+            api_response=completion,
+        )
     else:
         log.error(f"Error parsing the chat message: {completion}")
         return GeneratorOutput(
-            data=None, error="Error parsing the chat message", api_response=completion, raw_response=raw_response, thinking=thinking
+            data=None,
+            error="Error parsing the chat message",
+            api_response=completion,
+            raw_response=raw_response,
+            thinking=thinking,
         )
-
 
 
 class OllamaClient(ModelClient):
@@ -331,7 +340,7 @@ class OllamaClient(ModelClient):
             raise ValueError("model must be specified")
         if model_type == ModelType.EMBEDDER:
             return await self.async_client.embeddings(**api_kwargs)
-        if model_type == ModelType.LLM: # in default we use chat 
+        if model_type == ModelType.LLM:  # in default we use chat
             # create a message from the input
             if "generate" in api_kwargs and api_kwargs["generate"]:
                 # remove generate from api_kwargs

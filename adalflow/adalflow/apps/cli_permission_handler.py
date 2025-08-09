@@ -35,7 +35,9 @@ class CLIPermissionHandler(PermissionManager):
     def _start_output_thread(self):
         """Start a separate thread for handling output."""
         if self._output_thread is None or not self._output_thread.is_alive():
-            self._output_thread = threading.Thread(target=self._output_worker, daemon=True)
+            self._output_thread = threading.Thread(
+                target=self._output_worker, daemon=True
+            )
             self._output_thread.start()
 
     def _output_worker(self):
@@ -64,7 +66,7 @@ class CLIPermissionHandler(PermissionManager):
         """Truncate large values to prevent I/O blocking."""
         if value is None:
             return "None"
-        
+
         str_value = str(value)
         if len(str_value) > max_length:
             return f"{str_value[:max_length]}... (truncated)"
@@ -126,7 +128,9 @@ class CLIPermissionHandler(PermissionManager):
                 self._safe_print("✅ Approved for this execution only\n")
                 return ApprovalOutcome.PROCEED_ONCE
             elif choice == "2":
-                self._safe_print(f"✅ Tool '{request.tool_name}' will always be allowed\n")
+                self._safe_print(
+                    f"✅ Tool '{request.tool_name}' will always be allowed\n"
+                )
                 return ApprovalOutcome.PROCEED_ALWAYS
             elif choice == "3":
                 self._safe_print("❌ Execution cancelled\n")
@@ -141,7 +145,7 @@ class CLIPermissionHandler(PermissionManager):
 
     def __del__(self):
         """Cleanup the output thread on deletion."""
-        if hasattr(self, '_output_queue'):
+        if hasattr(self, "_output_queue"):
             self._output_queue.put(None)  # Signal thread to stop
 
 

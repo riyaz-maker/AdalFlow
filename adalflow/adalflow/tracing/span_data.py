@@ -731,9 +731,7 @@ class AdalFlowToolSpanData(CustomSpanData):
     ):
         # Map to OpenAI function format
         function_display_name = (
-            f"{tool_name}"
-            if tool_name 
-            else (tool_name or function_name or "unknown")
+            f"{tool_name}" if tool_name else (tool_name or function_name or "unknown")
         )
 
         # Create data dictionary for CustomSpanData

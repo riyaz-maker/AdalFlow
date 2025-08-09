@@ -225,5 +225,3 @@ AdalFlow provides comprehensive tracing capabilities to monitor and debug agent 
 - {doc}`tracing.GeneratorStateLogger <../apis/tracing/tracing.generator_state_logger>`
 - {doc}`tracing.GeneratorCallLogger <../apis/tracing/tracing.generator_call_logger>`
 :::
-
-

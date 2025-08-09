@@ -1209,7 +1209,9 @@ class Generator(GradComponent, CachedEngine, CallbackManager):
     def call(
         self,
         prompt_kwargs: Optional[Dict] = {},  # supports both str and parameter value
-        model_kwargs: Optional[Dict] = {}, # can take images = {input: }, tools=[{"type": "image_generation"}],
+        model_kwargs: Optional[
+            Dict
+        ] = {},  # can take images = {input: }, tools=[{"type": "image_generation"}],
         use_cache: Optional[bool] = None,
         id: Optional[str] = None,
     ) -> GeneratorOutputType:
@@ -1226,7 +1228,9 @@ class Generator(GradComponent, CachedEngine, CallbackManager):
         ) as generator_span_data:
             generation_time = time.time()
             if self.mock_output:
-                return GeneratorOutput(data=self.mock_output_data, id=id, input=prompt_str)
+                return GeneratorOutput(
+                    data=self.mock_output_data, id=id, input=prompt_str
+                )
 
             log.debug(f"prompt_kwargs: {prompt_kwargs}")
             log.debug(f"model_kwargs: {model_kwargs}")
@@ -1254,7 +1258,10 @@ class Generator(GradComponent, CachedEngine, CallbackManager):
                 except Exception as e:
                     log.error(f"Error processing the output: {e}")
                     output = GeneratorOutput(
-                        raw_response=str(completion), error=str(e), id=id, input=prompt_str
+                        raw_response=str(completion),
+                        error=str(e),
+                        id=id,
+                        input=prompt_str,
                     )
 
             # User only need to use one of them, no need to use them all.
@@ -1315,7 +1322,9 @@ class Generator(GradComponent, CachedEngine, CallbackManager):
                 generator_span_data.span_data.update_attributes(
                     {"final_response": self.mock_output_data}
                 )
-                return GeneratorOutput(data=self.mock_output_data, id=id, input=prompt_str)
+                return GeneratorOutput(
+                    data=self.mock_output_data, id=id, input=prompt_str
+                )
 
             generation_time = time.time()
             log.info(f"prompt_kwargs: {prompt_kwargs}")
@@ -1344,7 +1353,10 @@ class Generator(GradComponent, CachedEngine, CallbackManager):
                 except Exception as e:
                     log.error(f"Error processing the output: {e}")
                     output = GeneratorOutput(
-                        raw_response=str(completion), error=str(e), id=id, input=prompt_str
+                        raw_response=str(completion),
+                        error=str(e),
+                        id=id,
+                        input=prompt_str,
                     )
 
             # User only need to use one of them, no need to use them all.

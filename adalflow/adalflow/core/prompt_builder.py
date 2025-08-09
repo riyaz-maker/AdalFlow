@@ -155,7 +155,7 @@ class Prompt(DataComponent):
         }
 
         if isinstance(value, Prompt):
-            output =  value.call(**filtered_kwargs)
+            output = value.call(**filtered_kwargs)
             return output
 
         if isinstance(value, Template):

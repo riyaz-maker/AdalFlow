@@ -103,7 +103,7 @@ class Runner(Component):
         self,
         agent: Agent,
         ctx: Optional[Dict] = None,
-        max_steps: Optional[int] = None, # this will overwrite the agent's max_steps
+        max_steps: Optional[int] = None,  # this will overwrite the agent's max_steps
         permission_manager: Optional[PermissionManager] = None,
         conversation_memory: Optional[ConversationMemory] = None,
         **kwargs,
@@ -181,8 +181,6 @@ class Runner(Component):
         if permission_manager is not None:
             permission_manager.set_tool_manager(self.tool_manager)
 
-
-
     def is_cancelled(self) -> bool:
         """Check if execution has been cancelled."""
         return self._cancelled
@@ -204,15 +202,19 @@ class Runner(Component):
         self._cancelled = True
 
         # Try to emit a test event if we have a streaming result
-        if hasattr(self, '_current_streaming_result') and self._current_streaming_result:
+        if (
+            hasattr(self, "_current_streaming_result")
+            and self._current_streaming_result
+        ):
             try:
                 cancel_received_event = RunItemStreamEvent(
                     name="runner.cancel_received",
                     item=FinalOutputItem(
                         data={
-                        "status": "cancel_received",
-                        "message": "Cancel request received",
-                    })
+                            "status": "cancel_received",
+                            "message": "Cancel request received",
+                        }
+                    ),
                 )
                 self._current_streaming_result.put_nowait(cancel_received_event)
                 log.info("Emitted cancel_received event")
@@ -232,10 +234,7 @@ class Runner(Component):
         if self._current_task:
             try:
                 # Wait up to 1 second for task to cancel gracefully
-                await asyncio.wait_for(
-                    self._current_task,
-                    timeout=1.0
-                )
+                await asyncio.wait_for(self._current_task, timeout=1.0)
             except (asyncio.TimeoutError, asyncio.CancelledError):
                 # Task didn't cancel in time or was cancelled - that's ok
                 pass
@@ -253,8 +252,12 @@ class Runner(Component):
             return self._process_data(function._answer)
         return None
 
-
-    def _create_runner_result(self, answer: Any, step_history, error: Optional[str] = None,  ) -> RunnerResult:
+    def _create_runner_result(
+        self,
+        answer: Any,
+        step_history,
+        error: Optional[str] = None,
+    ) -> RunnerResult:
         """Create a RunnerResult object with the final answer and error."""
         return RunnerResult(
             answer=answer,
@@ -262,7 +265,12 @@ class Runner(Component):
             error=error,
             # ctx=self.ctx,
         )
-    def _create_execution_complete_stream_event(self, streaming_result: RunnerStreamingResult, final_output_item: FinalOutputItem):
+
+    def _create_execution_complete_stream_event(
+        self,
+        streaming_result: RunnerStreamingResult,
+        final_output_item: FinalOutputItem,
+    ):
         """Complete the streaming execution by adding a sentinel."""
         final_output_event = RunItemStreamEvent(
             name="agent.execution_complete",
@@ -289,7 +297,14 @@ class Runner(Component):
                 )
             )
 
-    def create_response_span(self, runner_result, step_count: int, streaming_result: RunnerStreamingResult, runner_span_instance, workflow_status: str = "stream_completed"):
+    def create_response_span(
+        self,
+        runner_result,
+        step_count: int,
+        streaming_result: RunnerStreamingResult,
+        runner_span_instance,
+        workflow_status: str = "stream_completed",
+    ):
 
         runner_span_instance.span_data.update_attributes(
             {
@@ -313,15 +328,8 @@ class Runner(Component):
         ):
             pass
 
-
-
-
     async def _process_stream_final_step(
-        self,
-        answer: Any,
-        step_count: int,
-        streaming_result,
-        runner_span_instance
+        self, answer: Any, step_count: int, streaming_result, runner_span_instance
     ) -> FinalOutputItem:
         """Process the final step and trace it."""
         # processed_data = self._get_final_answer(function)
@@ -384,7 +392,9 @@ class Runner(Component):
                     except json.JSONDecodeError as e:
                         raise ValueError(f"Invalid JSON in data: {e}")
                     if not isinstance(data, dict):
-                        raise ValueError(f"Expected dict after JSON parsing, got {type(data)}")
+                        raise ValueError(
+                            f"Expected dict after JSON parsing, got {type(data)}"
+                        )
                 log.info(
                     f"initial answer after being evaluated using json: {data}, type: {type(data)}"
                 )
@@ -401,7 +411,9 @@ class Runner(Component):
                     except json.JSONDecodeError as e:
                         raise ValueError(f"Invalid JSON in data: {e}")
                     if not isinstance(data, dict):
-                        raise ValueError(f"Expected dict after JSON parsing, got {type(data)}")
+                        raise ValueError(
+                            f"Expected dict after JSON parsing, got {type(data)}"
+                        )
                 log.info(
                     f"initial answer after being evaluated using json: {data}, type: {type(data)}"
                 )
@@ -537,7 +549,7 @@ class Runner(Component):
 
                         printc(f"planner output: {output}", color="yellow")
 
-                        # consistency with impl_astream, break if output is not a Generator Output 
+                        # consistency with impl_astream, break if output is not a Generator Output
                         if not isinstance(output, GeneratorOutput):
                             # Create runner finish event with error and stop the loop
                             current_error = (
@@ -547,11 +559,10 @@ class Runner(Component):
 
                         function = output.data
                         if function is not None:
-                            function.id = str(uuid.uuid4()) # add function id 
+                            function.id = str(uuid.uuid4())  # add function id
                         printc(f"function: {function}", color="yellow")
                         if function is None:
                             error_msg = output.error
-
 
                         if self._check_last_step(function):
                             processed_data = self._process_data(function._answer)
@@ -588,7 +599,7 @@ class Runner(Component):
 
                         else:
 
-                        # Create tool span for function execution
+                            # Create tool span for function execution
                             with tool_span(
                                 tool_name=function.name,
                                 function_name=function.name,
@@ -606,7 +617,9 @@ class Runner(Component):
                             if isinstance(function_output, ToolOutput) and hasattr(
                                 function_output, "observation"
                             ):
-                                function_output_observation = function_output.observation
+                                function_output_observation = (
+                                    function_output.observation
+                                )
 
                             # create a step output
                             step_output = StepOutput(
@@ -687,7 +700,8 @@ class Runner(Component):
 
             # Always return a RunnerResult, even if no successful completion
             return last_output or RunnerResult(
-                answer=current_error or f"No output generated after {step_count} steps (max_steps: {self.max_steps})",
+                answer=current_error
+                or f"No output generated after {step_count} steps (max_steps: {self.max_steps})",
                 step_history=self.step_history.copy(),
                 error=current_error,
             )
@@ -977,7 +991,8 @@ class Runner(Component):
 
             # Always return a RunnerResult, even if no successful completion
             return last_output or RunnerResult(
-                answer=current_error or f"No output generated after {step_count} steps (max_steps: {self.max_steps})",
+                answer=current_error
+                or f"No output generated after {step_count} steps (max_steps: {self.max_steps})",
                 step_history=self.step_history.copy(),
                 error=current_error,
             )
@@ -1037,12 +1052,14 @@ class Runner(Component):
             use_cache: Whether to use cached results if available
             id: Optional unique identifier for the request
         """
-        workflow_status: Literal["streaming", "stream_completed", "stream_failed", "stream_incomplete"] = "streaming"
+        workflow_status: Literal[
+            "streaming", "stream_completed", "stream_failed", "stream_incomplete"
+        ] = "streaming"
         # Create runner span for tracing streaming execution
         with runner_span(
             runner_id=id or f"stream_runner_{hash(str(prompt_kwargs))}",
             max_steps=self.max_steps,
-            workflow_status= workflow_status,
+            workflow_status=workflow_status,
         ) as runner_span_instance:
             # Reset cancellation flag at start of new execution
             self.step_history = []
@@ -1072,7 +1089,7 @@ class Runner(Component):
             step_count = 0
             final_output_item = None
             current_error = None
-            stop_the_loop = False # break
+            stop_the_loop = False  # break
 
             # whenever we have the final output, we break the loop, this includes
             # (1) final_answer (check final step)
@@ -1082,10 +1099,13 @@ class Runner(Component):
             # for normal, we will have raw_response_event, request_permission, tool_call_start, tool_call_activity, tool_call_complete, step_complete
             # for error, we can skip any step but will always have step_complete []
 
-
             # ToolOutput
             # has three status: success, error, canceled
-            while step_count < self.max_steps and not self.is_cancelled() and not stop_the_loop:
+            while (
+                step_count < self.max_steps
+                and not self.is_cancelled()
+                and not stop_the_loop
+            ):
                 try:
                     # Create step span for each streaming iteration
                     # error handing: when run into any error, it creates a runner finish event. and stops the loop
@@ -1102,8 +1122,9 @@ class Runner(Component):
                         printc(
                             f"agent planner prompt: {self.agent.planner.get_prompt(**prompt_kwargs)}"
                         )
-                        planner_prompt = self.agent.planner.get_prompt(**prompt_kwargs) # save it in the final step_output
-
+                        planner_prompt = self.agent.planner.get_prompt(
+                            **prompt_kwargs
+                        )  # save it in the final step_output
 
                         # Check cancellation before calling planner
                         # TODO seems slightly unnecessary we are calling .cancel on the task in cancel which will raise this exception regardless unless we want to terminate earlier by checking the cancelled field
@@ -1140,14 +1161,22 @@ class Runner(Component):
                             async for event in output.raw_response:
                                 # TODO seems slightly unnecessary we are calling .cancel on the task in cancel which will raise this exception regardless
                                 if self.is_cancelled():
-                                    raise asyncio.CancelledError("Execution cancelled by user")
-                                wrapped_event = RawResponsesStreamEvent(data=event, input=planner_prompt)
+                                    raise asyncio.CancelledError(
+                                        "Execution cancelled by user"
+                                    )
+                                wrapped_event = RawResponsesStreamEvent(
+                                    data=event, input=planner_prompt
+                                )
                                 streaming_result.put_nowait(wrapped_event)
 
                         else:
                             # yield the final planner response
                             if output.error is not None:
-                                if "400" in output.error or "429" or "404" in output.error: # context too long or rate limite, not recoverable
+                                if (
+                                    "400" in output.error
+                                    or "429"
+                                    or "404" in output.error
+                                ):  # context too long or rate limite, not recoverable
                                     # 404 model not exist
                                     # create a final output item with error and stop the loop
                                     final_output_item = FinalOutputItem(
@@ -1157,7 +1186,7 @@ class Runner(Component):
                                     workflow_status = "stream_failed"
                                     current_error = output.error
                                     break
-                                else: # recoverable such as json format error
+                                else:  # recoverable such as json format error
                                     wrapped_event = RawResponsesStreamEvent(
                                         error=output.error,
                                     )
@@ -1172,14 +1201,20 @@ class Runner(Component):
                         # asychronously consuming the raw response will
                         # update the data field of output with the result of the output processor
 
-                        # handle function output 
+                        # handle function output
 
-                        function = output.data # here are the recoverable errors, should continue to step output
-                        function.id = str(uuid.uuid4()) # add function id 
+                        function = (
+                            output.data
+                        )  # here are the recoverable errors, should continue to step output
+                        function.id = str(uuid.uuid4())  # add function id
                         function_result = None
                         function_output_observation = None
 
-                        if function is None or not isinstance(function, Function) or output.error: # for recoverable errors, continue to create stepout
+                        if (
+                            function is None
+                            or not isinstance(function, Function)
+                            or output.error
+                        ):  # for recoverable errors, continue to create stepout
                             current_error = f"Error planning step {step_count}: Function is None, error: {output.error}"
                             current_error = output.error
                             # # create the final output
@@ -1194,7 +1229,7 @@ class Runner(Component):
                                 action=function,
                                 function=function,
                                 observation=f"Run into Error: {output.error} at parsing Action {output.raw_response}",
-                                planner_prompt=planner_prompt
+                                planner_prompt=planner_prompt,
                             )
                             self.step_history.append(step_output)
                         else:
@@ -1208,11 +1243,13 @@ class Runner(Component):
 
                             if self._check_last_step(function):
                                 answer = self._get_final_answer(function)
-                                final_output_item = await self._process_stream_final_step(
-                                    answer=answer,
-                                    step_count=step_count,
-                                    streaming_result=streaming_result,
-                                    runner_span_instance=runner_span_instance,
+                                final_output_item = (
+                                    await self._process_stream_final_step(
+                                        answer=answer,
+                                        step_count=step_count,
+                                        streaming_result=streaming_result,
+                                        runner_span_instance=runner_span_instance,
+                                    )
                                 )
                                 stop_the_loop = True
                                 workflow_status = "stream_completed"
@@ -1251,11 +1288,17 @@ class Runner(Component):
                                         item=ToolOutputRunItem(
                                             data=function_result,
                                             id=tool_call_id,
-                                            error=permission_event.observation if permission_event.status == "error" else None, # error message sent to the frontend
+                                            error=(
+                                                permission_event.observation
+                                                if permission_event.status == "error"
+                                                else None
+                                            ),  # error message sent to the frontend
                                         ),
                                     )
                                     streaming_result.put_nowait(tool_complete_event)
-                                    function_output_observation = permission_event.observation
+                                    function_output_observation = (
+                                        permission_event.observation
+                                    )
                                     complete_step = True
                                 else:
                                     permission_stream_event = RunItemStreamEvent(
@@ -1265,7 +1308,11 @@ class Runner(Component):
                                     streaming_result.put_nowait(permission_stream_event)
                             if not complete_step:
                                 # Execute the tool with streaming support
-                                function_result, function_output, function_output_observation = await self.stream_tool_execution(
+                                (
+                                    function_result,
+                                    function_output,
+                                    function_output_observation,
+                                ) = await self.stream_tool_execution(
                                     function=function,
                                     tool_call_id=tool_call_id,
                                     tool_call_name=tool_call_name,
@@ -1307,18 +1354,20 @@ class Runner(Component):
                     # Emit cancellation event so frontend/logs can see it
                     cancel_event = RunItemStreamEvent(
                         name="runner.cancelled",
-                        item=FinalOutputItem(data={
-                            "status": "cancelled",
-                            "message": cancel_msg,
-                            "step_count": step_count,
-                        })
+                        item=FinalOutputItem(
+                            data={
+                                "status": "cancelled",
+                                "message": cancel_msg,
+                                "step_count": step_count,
+                            }
+                        ),
                     )
                     streaming_result.put_nowait(cancel_event)
 
                     # Store cancellation result
                     streaming_result.answer = cancel_msg
                     streaming_result.step_history = self.step_history.copy()
-                    streaming_result._is_complete = True 
+                    streaming_result._is_complete = True
 
                     # Add cancellation response to conversation memory
                     if self.use_conversation_memory:
@@ -1328,8 +1377,8 @@ class Runner(Component):
                                 metadata={
                                     "step_history": self.step_history.copy(),
                                     "status": "cancelled",
-                                    "timestamp": datetime.now().isoformat()
-                                }
+                                    "timestamp": datetime.now().isoformat(),
+                                },
                             )
                         )
 
@@ -1362,18 +1411,20 @@ class Runner(Component):
                     answer=f"No output generated after {step_count} steps (max_steps: {self.max_steps})",
                     error=current_error,
                     step_history=self.step_history.copy(),
-
                 )
                 final_output_item = FinalOutputItem(data=runner_result)
 
                 workflow_status = "stream_incomplete"
                 current_error = f"No output generated after {step_count} steps (max_steps: {self.max_steps})"
 
-
             runner_span_instance.span_data.update_attributes(
                 {
                     "steps_executed": step_count,
-                    "final_answer": final_output_item.data.answer if final_output_item.data else None,
+                    "final_answer": (
+                        final_output_item.data.answer
+                        if final_output_item.data
+                        else None
+                    ),
                     "workflow_status": workflow_status,
                 }
             )
@@ -1381,7 +1432,9 @@ class Runner(Component):
             # create runner result with or without error
 
             runner_result = RunnerResult(
-                answer=final_output_item.data.answer if final_output_item.data else None,
+                answer=(
+                    final_output_item.data.answer if final_output_item.data else None
+                ),
                 step_history=self.step_history.copy(),
                 error=current_error,
             )
@@ -1549,9 +1602,7 @@ class Runner(Component):
             if isinstance(function_output, ToolOutput) and hasattr(
                 function_output, "observation"
             ):
-                function_output_observation = (
-                    function_output.observation
-                )
+                function_output_observation = function_output.observation
             # Update tool span attributes using update_attributes for MLflow compatibility
 
             tool_span_instance.span_data.update_attributes(

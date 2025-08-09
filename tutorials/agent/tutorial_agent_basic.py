@@ -24,6 +24,7 @@ import adalflow
 # store your openai key as OPENAI_API_KEY under .env file
 adalflow.setup_env()
 
+
 def check_environment():
     """Check if the required environment variables and dependencies are set up."""
     # Check for OpenAI API key
@@ -33,10 +34,10 @@ def check_environment():
         print("  export OPENAI_API_KEY='your-api-key-here'")
         print("  # Or on Windows: set OPENAI_API_KEY=your-api-key-here")
         return False
-    
+
     # Test OpenAI client creation
     try:
-        client = OpenAIClient()
+        _ = OpenAIClient()
         print("✅ OpenAI client initialized successfully")
         return True
     except Exception as e:
@@ -87,12 +88,13 @@ def advanced_search(query: str, max_results: int = 5) -> ToolOutput:
         output=results,
         observation=f"Found {len(results)} results for '{query}'",
         display=f"=Searched: {query}",
-        metadata={"query": query, "count": len(results)}
+        metadata={"query": query, "count": len(results)},
     )
 
 
 class AnalysisResult(BaseModel):
     """Structure for analysis results."""
+
     summary: str
     confidence: float
     recommendations: List[str]
@@ -101,23 +103,27 @@ class AnalysisResult(BaseModel):
 def basic_agent_example():
     """Demonstrates basic agent creation and usage with a calculator tool."""
     print("\n=== Basic Agent Example ===")
-    
+
     try:
         # Create agent with tools that require permission
         agent = Agent(
             name="PermissionAgent",
             tools=[
-                FunctionTool(calculator), 
+                FunctionTool(calculator),
             ],
             model_client=OpenAIClient(),
             model_kwargs={"model": "gpt-4o", "temperature": 0.3},
-            max_steps=6
+            max_steps=6,
         )
 
         runner = Runner(agent=agent)
 
-        result = runner.call(prompt_kwargs={"input_str": "Invoke the calculator tool and calculate 15 * 7 + 23"})
-        
+        result = runner.call(
+            prompt_kwargs={
+                "input_str": "Invoke the calculator tool and calculate 15 * 7 + 23"
+            }
+        )
+
         print(f"Result: {result.answer}")
         print(f"Steps taken: {len(result.step_history)}")
         return result
@@ -130,11 +136,11 @@ def basic_agent_example():
 def multi_tool_agent_example():
     """Demonstrates an agent with multiple tools including basic and advanced search."""
     print("\n=== Multi-Tool Agent Example ===")
-    
+
     tools = [
         FunctionTool(search_web),
         FunctionTool(send_email),
-        FunctionTool(advanced_search)
+        FunctionTool(advanced_search),
     ]
 
     agent = Agent(
@@ -142,13 +148,17 @@ def multi_tool_agent_example():
         tools=tools,
         model_client=OpenAIClient(),
         model_kwargs={"model": "gpt-4o", "temperature": 0.3},
-        max_steps=5
+        max_steps=5,
     )
 
     runner = Runner(agent=agent)
 
-    result = runner.call(prompt_kwargs={"input_str": "Search for information about Python programming and then send an email summary"})
-    
+    result = runner.call(
+        prompt_kwargs={
+            "input_str": "Search for information about Python programming and then send an email summary"
+        }
+    )
+
     print(f"Result: {result.answer}")
     print(f"Steps taken: {len(result.step_history)}")
     return result
@@ -157,26 +167,24 @@ def multi_tool_agent_example():
 def callable_tools_example():
     """Demonstrates using callables directly as tools (without FunctionTool wrapper)."""
     print("\n=== Callable Tools Example ===")
-    
+
     # Using callables directly without FunctionTool wrapper
-    tools = [
-        search_web,
-        send_email,
-        advanced_search
-    ]
+    tools = [search_web, send_email, advanced_search]
 
     agent = Agent(
         name="CallableAgent",
         tools=tools,
         model_client=OpenAIClient(),
         model_kwargs={"model": "gpt-4o", "temperature": 0.3},
-        max_steps=5
+        max_steps=5,
     )
 
     runner = Runner(agent=agent)
 
-    result = runner.call(prompt_kwargs={"input_str": "Search for machine learning tutorials"})
-    
+    result = runner.call(
+        prompt_kwargs={"input_str": "Search for machine learning tutorials"}
+    )
+
     print(f"Result: {result.answer}")
     print(f"Steps taken: {len(result.step_history)}")
     return result
@@ -185,33 +193,37 @@ def callable_tools_example():
 def structured_output_example():
     """Demonstrates agent with structured output using Pydantic models."""
     print("\n=== Structured Output Example ===")
-    
+
     agent = Agent(
         name="AnalysisAgent",
         tools=[FunctionTool(search_web), FunctionTool(advanced_search)],
         model_client=OpenAIClient(),
         model_kwargs={"model": "gpt-4o", "temperature": 0.3},
         answer_data_type=AnalysisResult,
-        max_steps=5
+        max_steps=5,
     )
 
     runner = Runner(agent=agent)
 
-    result = runner.call(prompt_kwargs={"input_str": "Analyze the current state of artificial intelligence research"})
-    
+    result = runner.call(
+        prompt_kwargs={
+            "input_str": "Analyze the current state of artificial intelligence research"
+        }
+    )
+
     print(f"Analysis Result: {result.answer}")
     if isinstance(result.answer, AnalysisResult):
         print(f"Summary: {result.answer.summary}")
         print(f"Confidence: {result.answer.confidence}")
         print(f"Recommendations: {result.answer.recommendations}")
-    
+
     return result
 
 
 def custom_role_example():
     """Demonstrates agent with custom role description."""
     print("\n=== Custom Role Example ===")
-    
+
     custom_role_desc = """
 You are a helpful assistant specialized in data analysis.
 Always provide step-by-step reasoning and cite your sources.
@@ -224,13 +236,17 @@ When using tools, explain why you chose each tool.
         tools=[FunctionTool(calculator), FunctionTool(search_web)],
         model_client=OpenAIClient(),
         model_kwargs={"model": "gpt-4o", "temperature": 0.3},
-        max_steps=5
+        max_steps=5,
     )
 
     runner = Runner(agent=agent)
 
-    result = runner.call(prompt_kwargs={"input_str": "Calculate the average of 10, 20, 30, 40, 50 and explain your process"})
-    
+    result = runner.call(
+        prompt_kwargs={
+            "input_str": "Calculate the average of 10, 20, 30, 40, 50 and explain your process"
+        }
+    )
+
     print(f"Result: {result.answer}")
     print(f"Steps taken: {len(result.step_history)}")
     return result
@@ -239,23 +255,22 @@ When using tools, explain why you chose each tool.
 def runner_configuration_example():
     """Demonstrates different Runner configurations."""
     print("\n=== Runner Configuration Example ===")
-    
+
     agent = Agent(
         name="ConfigAgent",
         tools=[FunctionTool(calculator)],
         model_client=OpenAIClient(),
         model_kwargs={"model": "gpt-4o", "temperature": 0.3},
-        max_steps=10
+        max_steps=10,
     )
 
     # Override agent's max_steps with runner configuration
-    runner = Runner(
-        agent=agent,
-        max_steps=3  # Override agent's max_steps
+    runner = Runner(agent=agent, max_steps=3)  # Override agent's max_steps
+
+    result = runner.call(
+        prompt_kwargs={"input_str": "Calculate 5 + 3 * 2 and then multiply by 4"}
     )
 
-    result = runner.call(prompt_kwargs={"input_str": "Calculate 5 + 3 * 2 and then multiply by 4"})
-    
     print(f"Result: {result.answer}")
     print(f"Steps taken: {len(result.step_history)}")
     print(f"Error: {result.error}")
@@ -267,14 +282,16 @@ def main():
     """Run all tutorial examples."""
     print("🚀 Starting Agent Tutorial Examples...")
     print("=" * 50)
-    
+
     # Check environment setup first
     if not check_environment():
-        print("\n❌ Environment setup failed. Please fix the issues above and try again.")
+        print(
+            "\n❌ Environment setup failed. Please fix the issues above and try again."
+        )
         sys.exit(1)
-    
+
     print("\n🔧 Environment setup complete!\n")
-    
+
     try:
         # Run all examples safely
         examples = [
@@ -283,15 +300,15 @@ def main():
             (callable_tools_example, "Callable Tools Example"),
             (structured_output_example, "Structured Output Example"),
             (custom_role_example, "Custom Role Example"),
-            (runner_configuration_example, "Runner Configuration Example")
+            (runner_configuration_example, "Runner Configuration Example"),
         ]
-        
+
         successful_examples = 0
         for example_func, example_name in examples:
             result = run_example_safely(example_func, example_name)
             if result is not None:
                 successful_examples += 1
-        
+
         print("\n" + "=" * 50)
         print("🎉 Tutorial Complete!")
         print(f"Successfully ran {successful_examples}/{len(examples)} examples!")
@@ -299,7 +316,7 @@ def main():
         print("- Explore the source code to understand each example")
         print("- Modify the tools and prompts to experiment")
         print("- Check the AdalFlow documentation for more features")
-        
+
     except KeyboardInterrupt:
         print("\n\n⚠️  Tutorial interrupted by user")
         sys.exit(0)
@@ -311,6 +328,7 @@ def main():
         print("- API rate limits")
         print("\nFull error details:")
         import traceback
+
         traceback.print_exc()
         sys.exit(1)
 

@@ -58,6 +58,7 @@ from .types import (
 # Conditional import for MCP tools (requires Python >= 3.10)
 try:
     from .mcp_tool import MCPFunctionTool, MCPToolManager
+
     _MCP_AVAILABLE = True
 except ImportError:
     MCPFunctionTool = None

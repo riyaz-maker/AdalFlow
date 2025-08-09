@@ -22,7 +22,7 @@ AdalFlow provides a unified interface for integrating external tools into LLM wo
 Introduction
 ------------
 
-A "tool" is any callable function or service that an LLM agent can invoke to perform a specific task, such as retrieving information, performing calculations, or interacting with external APIs. 
+A "tool" is any callable function or service that an LLM agent can invoke to perform a specific task, such as retrieving information, performing calculations, or interacting with external APIs.
 Tools are essential for building agentic workflows, enabling LLMs to go beyond text generation.
 
 FunctionTool: Wrapping Tools
@@ -48,7 +48,7 @@ FunctionTool: Wrapping Tools
 
     # Wrap the function
     add_tool = FunctionTool(add)
-    
+
     # Execute the tool
     result = add_tool.call(2, 3)
     print(result.output)  # Output: 5
@@ -56,7 +56,7 @@ FunctionTool: Wrapping Tools
 
 The complete `FunctionOutput` print is:
 
-.. code-block:: 
+.. code-block::
 
     FunctionOutput(name='add', input=Function(id=None, thought=None, name='add', args=(2, 3), kwargs={}, _is_answer_final=None, _answer=None), parsed_input=None, output=5, error=None)
 
@@ -73,7 +73,7 @@ FunctionTool supports four core function types, automatically detected and handl
     def calculate_area(length: float, width: float) -> float:
         """Calculate the area of a rectangle."""
         return length * width
-    
+
     area_tool = FunctionTool(calculate_area)
     result = area_tool.call(5.0, 3.0)
     print(result.output)  # Output: 15.0
@@ -87,7 +87,7 @@ FunctionTool supports four core function types, automatically detected and handl
         # Simulate async operation
         await asyncio.sleep(1)
         return {"data": f"Content from {url}"}
-    
+
     fetch_tool = FunctionTool(fetch_data)
     # Use acall for async functions
     result = await fetch_tool.acall("https://api.example.com")
@@ -101,7 +101,7 @@ FunctionTool supports four core function types, automatically detected and handl
         """Count from 1 to n, yielding each number."""
         for i in range(1, n + 1):
             yield i
-    
+
     counter_tool = FunctionTool(count_to_n)
     result = counter_tool.call(5)
     # For generators, output contains the generator object
@@ -117,7 +117,7 @@ FunctionTool supports four core function types, automatically detected and handl
         for i in range(3):
             await asyncio.sleep(0.5)
             yield f"Update {i} from {source}"
-    
+
     stream_tool = FunctionTool(stream_updates)
     result = await stream_tool.acall("sensor1")
     async for update in result.output:
@@ -130,19 +130,19 @@ FunctionTool supports four core function types, automatically detected and handl
 .. code-block:: python
 
     from adalflow.core import Component
-    
+
     class DataProcessor(Component):
         def __init__(self):
             super().__init__()
             self.preprocessing_steps = ["normalize", "clean"]
-        
+
         def process_text(self, text: str) -> str:
             """Process text through predefined steps."""
             # Access instance attributes
             for step in self.preprocessing_steps:
                 text = f"[{step}] {text}"
             return text
-    
+
     processor = DataProcessor()
     # Wrap instance method - maintains access to self
     process_tool = FunctionTool(processor.process_text)
@@ -156,12 +156,12 @@ FunctionTool supports four core function types, automatically detected and handl
     from dataclasses import dataclass
     from typing import List
     import numpy as np
-    
+
     @dataclass
     class Point:
         x: float
         y: float
-    
+
     def calculate_centroid(points: List[Point]) -> Point:
         """Calculate the centroid of a list of points."""
         if not points:
@@ -169,7 +169,7 @@ FunctionTool supports four core function types, automatically detected and handl
         avg_x = sum(p.x for p in points) / len(points)
         avg_y = sum(p.y for p in points) / len(points)
         return Point(avg_x, avg_y)
-    
+
     # FunctionTool handles complex parameter types
     centroid_tool = FunctionTool(calculate_centroid)
     points = [Point(0, 0), Point(2, 0), Point(1, 2)]
@@ -189,19 +189,19 @@ We use :class:`ToolOutput <core.types.ToolOutput>` with four important fields:
 .. code-block:: python
 
     from adalflow.core.types import ToolOutput
-    
+
     def analyze_sentiment(text: str) -> ToolOutput:
         """Analyze sentiment with detailed feedback."""
         # Simulate analysis
         score = 0.8 if "happy" in text.lower() else 0.2
-        
+
         return ToolOutput(
             output={"sentiment": "positive" if score > 0.5 else "negative", "score": score},
             observation=f"Sentiment analysis complete. Score: {score}",
             display=f"😊 Positive ({score:.0%})" if score > 0.5 else f"😢 Negative ({score:.0%})",
             metadata={"model": "simple-rule-based", "confidence": "low"}
         )
-    
+
     sentiment_tool = FunctionTool(analyze_sentiment)
     result = sentiment_tool.call("I am very happy today!")
     print(result.output)       # The actual data
@@ -210,7 +210,7 @@ We use :class:`ToolOutput <core.types.ToolOutput>` with four important fields:
 
 **Error Handling:**
 
-When error is encountered, it is tracked in `error` field. 
+When error is encountered, it is tracked in `error` field.
 This makes it easy for agent to auto-recover in the later steps.
 
 .. code-block:: python
@@ -220,14 +220,14 @@ This makes it easy for agent to auto-recover in the later steps.
         if b == 0:
             raise ValueError("Cannot divide by zero")
         return a / b
-    
+
     divide_tool = FunctionTool(divide)
-    
+
     # Successful call
     result = divide_tool.call(10, 2)
     print(result.output)  # Output: 5.0
     print(result.error)   # Output: None
-    
+
     # Error case
     result = divide_tool.call(10, 0)
     print(result.output)  # Output: "Error: Cannot divide by zero"

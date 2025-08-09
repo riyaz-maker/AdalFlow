@@ -154,7 +154,7 @@ class FunctionTool(Component):
 
         self.fn = fn
         self.require_approval = require_approval
-        self.pre_execute_callback = pre_execute_callback # executed before the function is called, often useful for generating confirmation logics to the user
+        self.pre_execute_callback = pre_execute_callback  # executed before the function is called, often useful for generating confirmation logics to the user
         self.function_type = self.detect_function_type(fn)
         self._is_async = self.function_type in [
             FunctionType.ASYNC,
@@ -457,13 +457,13 @@ class FunctionTool(Component):
         Note: For generators, users need to iterate over the generator themselves.
         """
         output, error = None, None
-        print("output arguments",args, kwargs)
+        print("output arguments", args, kwargs)
 
         try:
             if self.function_type == FunctionType.SYNC:
                 # Sync function - call directly
                 output = self.fn(*args, **kwargs)
-                print("output in synchronous function call",output)
+                print("output in synchronous function call", output)
 
             elif self.function_type == FunctionType.ASYNC:
                 # Async function - await the coroutine
